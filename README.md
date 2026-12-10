@@ -13,7 +13,7 @@ Ein Klang-Editor im Browser für den Wavetable-Synthesizer **Waldorf Protein**. 
 - Gemappte Regler am Gerät bewegen die Regler in der App mit
 - Slots der Modulations-Matrix benennen (z. B. „Vibrato“)
 - „Namen anlernen“: Namen für Mod-Quellen, Mod-Ziele, FX-Typ, Filtertyp, Chord und Scale einmal am Gerät beibringen, danach stehen dort Namen statt Nummern
-- Sicherungsdatei (.json) mit Mapping-Stand, CC-Nummern, Namen und Snapshots. Die Datei `protein-editor-sicherung.json` im Repository ist eine Beispiel-Sicherung, die du über „CC-Tabelle → Laden“ einspielen kannst
+- Sicherungsdatei (.json) mit Mapping-Stand, CC-Nummern, Namen und Snapshots
 - Preset-Wahl 1–360 (Bank Select + Program Change)
 - Snapshots im Browser speichern, als JSON exportieren und importieren
 - Testtastatur (Maus oder Computertastatur), Panic-Knopf, MIDI-Monitor
