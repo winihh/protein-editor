@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#141518; --panel:#1d1f24; --panel2:#25282e; --line:#33373f;
-  --text:#e8e9ec; --muted:#8d929c; --accent:#5fa8d3; --accent2:#5fa8d3;
+  --text:#e8e9ec; --muted:#8d929c; --accent:#46b4ec; --accent2:#46b4ec;
   --ok:#d3dbe2; --warn:#ffb340; --knob:#2d3037;
 }
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330
 .slotname::placeholder{color:var(--muted);font-weight:400}
 .slotname:hover{border-color:var(--line)} .slotname:focus{border-color:var(--accent2);outline:none;background:var(--bg)}
 .nmrow{display:flex;gap:8px;align-items:center;padding:3px 4px;border-radius:4px}
-.nmrow.cur{background:#5fa8d322}
+.nmrow.cur{background:#46b4ec22}
 .nmrow .v{width:64px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
 .nmrow input{flex:1}
 footer{padding:0 16px 24px;display:grid;grid-template-columns:2fr 1fr;gap:14px}
@@ -97,7 +97,7 @@ td input[type=number]{width:64px;padding:2px 5px}
 </head>
 <body>
 <header>
-  <h1>PROTEIN <span>Editor</span> <small style="font-size:11px;color:var(--muted);font-weight:400">v1.39</small></h1>
+  <h1>PROTEIN <span>Editor</span> <small style="font-size:11px;color:var(--muted);font-weight:400">v1.40</small></h1>
   <span class="status"><span class="dot" id="midiDot"></span><span id="midiStatus">MIDI nicht verbunden</span></span>
   <div class="grp"><label>Ausgang</label><select id="outSel"></select></div>
   <div class="grp"><label>Eingang</label><select id="inSel"></select></div>
