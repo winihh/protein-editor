@@ -1,48 +1,48 @@
 # Protein Editor
 
-Ein Klang-Editor im Browser für den Wavetable-Synthesizer **Waldorf Protein**. Er läuft ohne Installation und spricht über Web MIDI per USB direkt mit dem Gerät.
+A browser-based sound editor for the **Waldorf Protein** wavetable synthesizer. It needs no installation and talks to the device directly over USB using Web MIDI.
 
-> Dies ist ein inoffizielles Hilfsprogramm und kein Produkt von Waldorf Music.
+> This is an unofficial tool and not a product of Waldorf Music.
 
-**▶ Editor öffnen:** https://winihh.github.io/protein-editor/
+**▶ Open the editor:** https://winihh.github.io/protein-editor/
 
-## Funktionen
+## Features
 
-- 88 Regler für Oszillatoren, Voice-Modus (Poly/Mono/Legato), Glide/Chord, Filter mit Filtertyp, drei Hüllkurven (als Schieberegler), Amp, Flavour, zwei LFOs (mit Free/Clocked und Voice/Global), Arpeggiator (mit Modus Off/Arp/Seq), die Modulations-Matrix (8 Slots) und zwei Effekt-Slots (Routing, Typ und Amount)
-- Mapping-Assistent, der jeden Regler einmal am Protein einem MIDI-CC zuordnet
-- Gemappte Regler am Gerät bewegen die Regler in der App mit
-- Slots der Modulations-Matrix benennen (z. B. „Vibrato“)
-- „Namen anlernen“: Namen für Mod-Quellen, Mod-Ziele, FX-Typ, Filtertyp, Chord und Scale einmal am Gerät beibringen, danach stehen dort Namen statt Nummern
-- Sicherungsdatei (.json) mit Mapping-Stand, CC-Nummern, Namen und Snapshots
-- Preset-Wahl 1–360 (Bank Select + Program Change)
-- Snapshots im Browser speichern, als JSON exportieren und importieren
-- Testtastatur (Maus oder Computertastatur), Panic-Knopf, MIDI-Monitor
+- 88 controls for the oscillators, voice mode (Poly/Mono/Legato), glide/chord, filter with filter type, three envelopes (as sliders), amp, flavour, two LFOs (with Free/Clocked and Voice/Global), arpeggiator (with mode Off/Arp/Seq), the modulation matrix (8 slots) and two effect slots (routing, type and amount)
+- Built-in value names for wavetables, mod sources and targets, filter and FX types, chord, scale, LFO ratio and more
+- Mapping Wizard that assigns each control to a MIDI CC once on the Protein
+- Moving mapped controls on the device moves the controls in the app
+- Name the slots of the modulation matrix (e.g. “Vibrato”)
+- Backup file (.json) with mapping state, CC numbers and snapshots
+- Preset selection 1–360 (Bank Select + Program Change)
+- Save snapshots in the browser, export and import them as JSON
+- Test keyboard (mouse or computer keyboard) with Hold, Panic button, MIDI monitor
 
-## Voraussetzungen
+## Requirements
 
-- **Chrome oder Edge** auf Mac, Windows oder Linux. Safari unterstützt kein Web MIDI.
-- Protein per USB-C am Rechner
-- Empfohlen: Protein-Firmware **1.03 oder neuer**. Erst ab dieser Version werden Listenwerte und bipolare Werte sauber über CC gesteuert.
+- **Chrome or Edge** on Mac, Windows or Linux. Safari does not support Web MIDI.
+- Protein connected to the computer via USB-C
+- Recommended: Protein firmware **1.03 or later**. Only from this version are list values and bipolar values handled properly via CC.
 
-## Erste Schritte
+## Getting started
 
-1. Den Editor öffnen und den MIDI-Zugriff erlauben.
-2. Oben „Protein“ als Ausgang und Eingang wählen. Den MIDI-Kanal an den *Receive Channel* des Protein anpassen, oder am Protein Omni auf On stellen.
-3. **Mapping-Assistent** starten. Für jeden Parameter:
-   - Den Parameter am Protein kurz bewegen.
-   - Am Protein **Shift + Settings → Map CC** wählen.
-   - In der App **„CC senden“** klicken.
-4. Fertig. Ab jetzt steuert jeder Regler mit hellem Punkt den Protein.
+1. Open the editor and allow MIDI access.
+2. Select “Protein” as output and input at the top. Set the MIDI channel to the Protein’s *Receive Channel*, or set Omni to On on the Protein.
+3. Start the **Mapping Wizard**. For each parameter:
+   - Briefly move the parameter on the Protein.
+   - On the Protein, choose **Shift + Settings → Map CC**.
+   - Click **“Send CC”** in the app.
+4. Done. From now on every control with a light dot controls the Protein.
 
-Zum Speichern eines Sounds im Gerät am Protein **Shift + Save** drücken.
+To store a sound on the device, press **Shift + Save** on the Protein.
 
-## Warum muss man mappen?
+## Why do I have to map?
 
-Der Protein hat ab Werk keine feste Zuordnung von Parametern zu MIDI-CCs. Jeder Parameter wird am Gerät per „Map CC“ selbst einem CC zugewiesen (siehe Handbuch, Anhang „MIDI Control Change Mapping“). Die App schlägt für jeden Regler einen freien CC vor. In der **CC-Tabelle** kannst du die Nummern ändern.
+The Protein has no fixed assignment of parameters to MIDI CCs out of the box. Each parameter is assigned to a CC on the device via “Map CC” (see the manual, appendix “MIDI Control Change Mapping”). The app suggests a free CC for every control. You can change the numbers in the **CC Table**.
 
-## Standard-Belegung
+## Standard layout
 
-Wichtige Parameter liegen auf den CC-Nummern, auf die viele Keyboards und Controller voreingestellt sind:
+Important parameters use the CC numbers that many keyboards and controllers use by default:
 
 | Parameter | CC |
 |---|---|
@@ -54,30 +54,29 @@ Wichtige Parameter liegen auf den CC-Nummern, auf die viele Keyboards und Contro
 | LFO 1 Speed | 76 |
 | FX1 / FX2 Amount | 91 / 93 |
 
-Hinweis: Im MPE-Modus nutzt der Protein CC 74 als Y-Achse. Wer mit einem MPE-Controller spielt, legt Cutoff in der CC-Tabelle besser auf eine andere Nummer.
+Note: In MPE mode the Protein uses CC 74 as the Y axis. If you play with an MPE controller, better move Cutoff to another number in the CC Table.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Werte erscheinen als CC-Wert (0–127, bipolar −64…+63) und nicht in Protein-Einheiten.
-- Die Reihenfolge der Modulationsquellen, Modulationsziele, FX- und Filtertypen ist nicht dokumentiert. Ihre Namen lernst du mit „Namen anlernen“ einmal am Gerät an.
-- Es ist nicht dokumentiert, ob ein Mapping für alle Layer gilt oder nur für den gewählten.
-- Die einzelnen Effekt-Parameter (z. B. Reverb Time, Delay Feedback) haben keine eigenen Regler. Sie werden am Protein eingestellt.
-- Sound-Dumps per SysEx werden nicht unterstützt, weil das Format nicht veröffentlicht ist.
+- Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units.
+- It is not documented whether a mapping applies to all layers or only the selected one.
+- The individual effect parameters (e.g. reverb time, delay feedback) have no controls of their own. They are set on the Protein.
+- Sound dumps via SysEx are not supported because the format is not published.
 
-## Lokal nutzen
+## Use locally
 
-`index.html` herunterladen und in Chrome öffnen. Die ganze App steckt in dieser einen Datei.
+Download `index.html` and open it in Chrome. The whole app is in this one file.
 
 ## Credits
 
 Made by Winfrid Tiede with Claude.
 
-## Unterstützen
+## Support
 
-☕ Gefällt dir der Editor? Spendier mir einen Kaffee: [paypal.me/wini](https://paypal.me/wini)
+☕ Enjoying the editor? Buy me a coffee: [paypal.me/wini](https://paypal.me/wini)
 
-Der Editor ist ein inoffizielles Hilfsprogramm. Spenden gehen an mich, nicht an Waldorf Music.
+This editor is an unofficial tool. Donations go to me, not to Waldorf Music.
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
