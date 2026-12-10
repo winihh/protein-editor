@@ -8,7 +8,7 @@ Ein Klang-Editor im Browser für den Wavetable-Synthesizer **Waldorf Protein**. 
 
 ## Funktionen
 
-- 84 Regler für Oszillatoren, Voice-Modus (Poly/Mono/Legato), Glide/Chord, Filter mit Filtertyp, drei Hüllkurven (als Schieberegler), Amp, Flavour, zwei LFOs, Arpeggiator (mit Modus Off/Arp/Seq), die Modulations-Matrix (8 Slots) und zwei Effekt-Slots (Routing, Typ und Amount)
+- 88 Regler für Oszillatoren, Voice-Modus (Poly/Mono/Legato), Glide/Chord, Filter mit Filtertyp, drei Hüllkurven (als Schieberegler), Amp, Flavour, zwei LFOs (mit Free/Clocked und Voice/Global), Arpeggiator (mit Modus Off/Arp/Seq), die Modulations-Matrix (8 Slots) und zwei Effekt-Slots (Routing, Typ und Amount)
 - Mapping-Assistent, der jeden Regler einmal am Protein einem MIDI-CC zuordnet
 - Gemappte Regler am Gerät bewegen die Regler in der App mit
 - Slots der Modulations-Matrix benennen (z. B. „Vibrato“)
