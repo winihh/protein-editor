@@ -72,6 +72,12 @@ Hinweis: Im MPE-Modus nutzt der Protein CC 74 als Y-Achse. Wer mit einem MPE-Con
 
 Made by Winfrid Tiede with Claude.
 
+## Unterstützen
+
+☕ Gefällt dir der Editor? Spendier mir einen Kaffee: [paypal.me/wini](https://paypal.me/wini)
+
+Der Editor ist ein inoffizielles Hilfsprogramm. Spenden gehen an mich, nicht an Waldorf Music.
+
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
