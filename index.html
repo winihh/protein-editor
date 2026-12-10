@@ -9,7 +9,7 @@
 :root{
   --bg:#141518; --panel:#1d1f24; --panel2:#25282e; --line:#33373f;
   --text:#e8e9ec; --muted:#8d929c; --accent:#5fa8d3; --accent2:#5fa8d3;
-  --ok:#43d17a; --warn:#ffb340; --knob:#2d3037;
+  --ok:#d3dbe2; --warn:#ffb340; --knob:#2d3037;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -97,7 +97,7 @@ td input[type=number]{width:64px;padding:2px 5px}
 </head>
 <body>
 <header>
-  <h1>PROTEIN <span>Editor</span> <small style="font-size:11px;color:var(--muted);font-weight:400">v1.38</small></h1>
+  <h1>PROTEIN <span>Editor</span> <small style="font-size:11px;color:var(--muted);font-weight:400">v1.39</small></h1>
   <span class="status"><span class="dot" id="midiDot"></span><span id="midiStatus">MIDI nicht verbunden</span></span>
   <div class="grp"><label>Ausgang</label><select id="outSel"></select></div>
   <div class="grp"><label>Eingang</label><select id="inSel"></select></div>
@@ -168,7 +168,7 @@ td input[type=number]{width:64px;padding:2px 5px}
 <!-- Mapping table -->
 <div class="modal" id="mapModal"><div class="dlg">
   <h3>CC-Tabelle</h3>
-  <p class="muted" style="margin-top:0">Hier siehst du, welcher App-Regler auf welchem CC sendet. Den grünen Haken setzt du, sobald der Parameter am Protein gemappt ist. Wenn du eine CC-Nummer änderst, musst du den Parameter neu mappen.</p>
+  <p class="muted" style="margin-top:0">Hier siehst du, welcher App-Regler auf welchem CC sendet. Den Haken setzt du, sobald der Parameter am Protein gemappt ist. Wenn du eine CC-Nummer änderst, musst du den Parameter neu mappen.</p>
   <div class="row" style="margin:0 0 10px"><button class="small" id="mapBackup" title="Beim ersten Mal wählst du den Speicherort, danach wird dieselbe Datei überschrieben. Shift + Klick: anderen Ort wählen.">Sichern (.json)</button><label class="small" style="cursor:pointer"><input type="file" id="mapRestore" accept=".json,application/json" style="display:none"><span class="kb" style="padding:4px 8px">Laden …</span></label><button class="small" id="mapExport">Als Text kopieren</button><button class="small" id="mapResetFlags">Alle Haken entfernen</button><button class="small" id="mapStd" title="Cutoff auf CC 74, Resonance auf 71 usw. – wie bei vielen Controllern üblich">Standard-Belegung übernehmen</button><button class="small" id="mapResetCC">CC-Nummern zurücksetzen</button><span class="spacer"></span><button id="mapClose">Schließen</button></div>
   <table><thead><tr><th>Bereich</th><th>Parameter</th><th>CC</th><th>Gemappt</th><th></th></tr></thead><tbody id="mapBody"></tbody></table>
 </div></div>
@@ -199,7 +199,7 @@ td input[type=number]{width:64px;padding:2px 5px}
   <ol>
     <li><b>Verbinden:</b> Protein per USB-C an den Mac. Diese Seite in <b>Chrome oder Edge</b> öffnen. Safari kann kein Web MIDI. Bei der Rückfrage MIDI-Zugriff erlauben und oben „Protein“ als Ein- und Ausgang wählen.</li>
     <li><b>Kanal:</b> Muss zum <i>Receive Channel</i> des Protein passen (Settings → MIDI). Oder am Protein Omni auf On stellen.</li>
-    <li><b>Einmalig mappen:</b> Der Protein hat keine feste CC-Liste. Mit dem <b>Mapping-Assistenten</b> ordnest du jeden App-Regler einmal am Gerät zu. Grüne Punkte zeigen gemappte Regler. Ein Klick auf den Punkt mappt diesen einen Regler. Die Mappings speichert der Protein selbst. Die grünen Punkte merkt sich nur der Browser, und zwar getrennt für jeden Browser und Speicherort. Drehst du am Protein einen gemappten Regler, wird er automatisch wieder grün. Mit „CC-Tabelle → Sichern / Laden“ nimmst du den Stand in einen anderen Browser mit.</li>
+    <li><b>Einmalig mappen:</b> Der Protein hat keine feste CC-Liste. Mit dem <b>Mapping-Assistenten</b> ordnest du jeden App-Regler einmal am Gerät zu. Helle Punkte zeigen gemappte Regler. Ein Klick auf den Punkt mappt diesen einen Regler. Die Mappings speichert der Protein selbst. Die hellen Punkte merkt sich nur der Browser, und zwar getrennt für jeden Browser und Speicherort. Drehst du am Protein einen gemappten Regler, bekommt er automatisch wieder einen hellen Punkt. Mit „CC-Tabelle → Sichern / Laden“ nimmst du den Stand in einen anderen Browser mit.</li>
     <li><b>Schrauben:</b> Regler mit der Maus ziehen (hoch/runter), Mausrad oder Pfeiltasten. Mit <span class="kb">Shift</span> geht es feiner. Regler mit nur 2 bis 4 Werten (z. B. Voice, Routing) schalten auch per Klick weiter. Doppelklick setzt den Standardwert. Bewegst du gemappte Regler am Protein, folgt die App.</li>
     <li><b>Speichern:</b> Die App sendet nur Live-Änderungen. Zum Sichern im Gerät am Protein <span class="kb">Shift</span> + <span class="kb">Save</span> drücken. In der App kannst du zusätzlich Snapshots anlegen.</li>
   </ol>

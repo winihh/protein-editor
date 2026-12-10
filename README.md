@@ -32,7 +32,7 @@ Ein Klang-Editor im Browser für den Wavetable-Synthesizer **Waldorf Protein**. 
    - Den Parameter am Protein kurz bewegen.
    - Am Protein **Shift + Settings → Map CC** wählen.
    - In der App **„CC senden“** klicken.
-4. Fertig. Ab jetzt steuert jeder Regler mit grünem Punkt den Protein.
+4. Fertig. Ab jetzt steuert jeder Regler mit hellem Punkt den Protein.
 
 Zum Speichern eines Sounds im Gerät am Protein **Shift + Save** drücken.
 
