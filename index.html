@@ -99,8 +99,9 @@ td input[type=number]{width:64px;padding:2px 5px}
 .progress div{height:100%;background:var(--ok);width:0}
 .snap{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 .snap .n{flex:1}
-.credit{text-align:center;color:var(--muted);font-size:12px;margin:0 16px 24px}
-.credit a{color:var(--accent);text-decoration:none}.credit a:hover{text-decoration:underline}
+/* Blue bottom band like the device */
+.credit{text-align:center;font-size:12px;margin:0;padding:14px 16px 16px;background:#2f8fc4;color:#0b1620}
+.credit a{color:#0b1620;font-weight:600;text-decoration:underline}.credit a:hover{text-decoration:none}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
 </style>
