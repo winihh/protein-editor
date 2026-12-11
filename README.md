@@ -62,7 +62,7 @@ Note: In MPE mode the Protein uses CC 74 as the Y axis. If you play with an MPE 
 ## Known limitations
 
 - Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units.
-- It is not documented whether a mapping applies to all layers or only the selected one.
+- Mapped CCs only reach Layer A. In tests neither the selected layer nor other MIDI channels (Multi mode, Midi Split) changed this, so layers B–D cannot be edited with the editor.
 - On the Protein the Amount (Dry/Wet) belongs to each effect, not to the FX slot. So there is no FX 1/FX 2 Amount, only Reverb Mix and Delay Mix.
 - Only seven effect parameters have controls (drive; delay mix, feedback and time; reverb mix, time and color). They only work while that effect is set in FX 1 or FX 2; all other effect parameters are set on the Protein.
 - Protein firmware issue: turning Drive Dry/Wet on the device also sends CC 93 (Delay Mix), so Dly Mix in the editor jumps along. Sending from the editor only changes Delay Dry/Wet, as it should.

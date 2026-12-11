@@ -21,7 +21,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#0b1620
 button.small{padding:3px 8px;font-size:12px}
 button.latch.on{background:var(--accent);border-color:var(--accent);color:#0b1620;font-weight:600}
 select,input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-header{position:sticky;top:0;z-index:10;background:#101114ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header{position:sticky;top:0;z-index:10;background:#101114ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+/* Two fixed rows: 1 = app and dialogs, 2 = MIDI connection and send actions */
+header .hrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 header h1{font-size:18px;margin:0 8px 0 0;letter-spacing:.5px}
 header h1 span{color:var(--accent)}
 .grp{display:flex;gap:6px;align-items:center}
@@ -90,6 +93,8 @@ footer{padding:0 16px 24px;display:grid;grid-template-columns:2fr 1fr;gap:14px}
 .wz-hint{background:var(--panel2);border-left:3px solid var(--accent2);padding:8px 10px;border-radius:4px;margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .spacer{flex:1}
+.about{margin:14px 0 12px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--muted)}
+.about b{color:var(--text)}.about a{color:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font-weight:500;font-size:12px}
@@ -109,19 +114,28 @@ td input[type=number]{width:64px;padding:2px 5px}
 </head>
 <body>
 <header>
-  <h1>PROTEIN <span>Editor</span> <small style="font-size:11px;color:var(--muted);font-weight:400">v1.43</small></h1>
-  <span class="status"><span class="dot" id="midiDot"></span><span id="midiStatus">MIDI not connected</span></span>
-  <div class="grp"><label>Output</label><select id="outSel"></select></div>
-  <div class="grp"><label>Input</label><select id="inSel"></select></div>
-  <div class="grp"><label>Channel</label><select id="chSel"></select></div>
-  <div class="grp"><label>Preset</label><input type="number" id="preset" min="1" max="360" value="1" style="width:70px"><button class="small" id="presetSend" title="Send Bank Select (CC32) + Program Change">Load</button></div>
-  <span class="spacer"></span>
-  <button class="primary" id="btnWizard">Mapping Wizard</button>
-  <button id="btnMap">CC Table</button>
-  <button id="btnSnap">Snapshots</button>
-  <button id="btnSendAll" title="Send all values from the app to the Protein">Send All</button>
-  <button id="btnPanic" title="All Notes Off">Panic</button>
-  <button id="btnHelp">?</button>
+  <div class="hrow">
+    <h1>PROTEIN <span>Editor</span> <small id="appVer" style="font-size:11px;color:var(--muted);font-weight:400">v1.44</small></h1>
+    <span class="status"><span class="dot" id="midiDot"></span><span id="midiStatus">MIDI not connected</span></span>
+    <span class="spacer"></span>
+    <div class="btns">
+      <button class="primary" id="btnWizard">Mapping Wizard</button>
+      <button id="btnMap">CC Table</button>
+      <button id="btnSnap">Snapshots</button>
+      <button id="btnHelp">?</button>
+    </div>
+  </div>
+  <div class="hrow">
+    <div class="grp"><label>Output</label><select id="outSel"></select></div>
+    <div class="grp"><label>Input</label><select id="inSel"></select></div>
+    <div class="grp"><label>Channel</label><select id="chSel"></select></div>
+    <div class="grp"><label>Preset</label><input type="number" id="preset" min="1" max="360" value="1" style="width:70px"><button class="small" id="presetSend" title="Send Bank Select (CC32) + Program Change">Load</button></div>
+    <span class="spacer"></span>
+    <div class="btns">
+      <button id="btnSendAll" title="Send all values from the app to the Protein">Send All</button>
+      <button id="btnPanic" title="All Notes Off">Panic</button>
+    </div>
+  </div>
 </header>
 <div class="banner" id="banner"></div>
 <main id="panel"></main>
@@ -215,7 +229,13 @@ td input[type=number]{width:64px;padding:2px 5px}
     <li><b>Effects:</b> The two effects are shared by all layers. Only <b>Routing</b> is set per layer: <i>FX 1</i> = FX 1 and FX 2 in series, <i>FX 2</i> = FX 2 only, <i>Out</i> = dry, no effects. Each effect type can only be used in one slot. The <b>Amount</b> (Dry/Wet) belongs to the effect, not to the slot, so the editor has <i>Rev Mix</i> and <i>Dly Mix</i> instead of FX 1/FX 2 Amount. The controls under <b>Selected FX Parameters</b> only have an effect while that effect is set in FX 1 or FX 2. <i>Known Protein firmware issue:</i> turning Drive Dry/Wet on the device also sends CC 93, so <i>Dly Mix</i> in the editor jumps along. Sending from the editor is not affected.</li>
     <li><b>Save:</b> The app only sends live changes. To store a sound on the device, press <span class="kb">Shift</span> + <span class="kb">Save</span> on the Protein. You can also keep snapshots in the app.</li>
   </ol>
-  <p class="muted">Notes: Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units. The Protein display shows the exact value. Whether a mapping applies only to the currently selected layer is not documented, so when in doubt work in Layer A. Unofficial tool, not made by Waldorf.</p>
+  <p class="muted">Notes: Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units. The Protein display shows the exact value. Mapped CCs only reach <b>Layer A</b> (tested: neither the selected layer nor other MIDI channels in Multi mode change this). Edit sounds in Layer A. Unofficial tool, not made by Waldorf.</p>
+  <div class="about">
+    <b>About</b><br>
+    Protein Editor <span id="aboutVer"></span> · © 2026 Winfrid Tiede · <a href="https://github.com/winihh/protein-editor/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a><br>
+    Ideas or bugs? Write to <a href="mailto:post@winfridtiede.de?subject=Protein%20Editor">post@winfridtiede.de</a><br>
+    Enjoying the editor? Buy me a coffee: <a href="https://paypal.me/wini" target="_blank" rel="noopener">paypal.me/wini</a>
+  </div>
   <div class="row"><span class="spacer"></span><button id="helpClose" class="primary">Got it</button></div>
 </div></div>
 
@@ -801,6 +821,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 
 buildPanel();buildKbd();initMidi();
 if(!store.get("seenHelp",false))modal("helpModal").classList.add("open");
+// About box shows the version from the header, so it only needs changing in one place
+document.getElementById("aboutVer").textContent=document.getElementById("appVer").textContent;
 </script>
 </body>
 </html>
