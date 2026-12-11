@@ -31,7 +31,8 @@ header h1 span{color:var(--accent)}
 .grp label{color:var(--muted);font-size:12px}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
-.dot.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+/* MIDI connected: soft green like a 70s Braun power light */
+.dot.on{background:#6fae5a;box-shadow:0 0 5px rgba(111,174,90,.55)}
 .banner{margin:12px 16px 0;padding:10px 14px;border-radius:8px;background:#3a2a10;border:1px solid var(--warn);color:#ffe2b0;display:none}
 main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
