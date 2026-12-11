@@ -8,8 +8,8 @@ A browser-based sound editor for the **Waldorf Protein** wavetable synthesizer. 
 
 ## Features
 
-- 88 controls for the oscillators, voice mode (Poly/Mono/Legato), glide/chord, filter with filter type, three envelopes (as sliders), amp, flavour, two LFOs (with Free/Clocked and Voice/Global), arpeggiator (with mode Off/Arp/Seq), the modulation matrix (8 slots) and two effect slots (routing, type and amount)
-- Built-in value names for wavetables, mod sources and targets, filter and FX types, chord, scale, LFO ratio and more
+- 88 controls for the two wavetable oscillators (Wavetable 1/2), voice mode (Poly/Mono/Legato), glide/chord, filter with filter type, three envelopes (as sliders), amp, flavour, two LFOs (with Free/Clocked and Voice/Global), arpeggiator (with mode Off/Arp/Seq), the modulation matrix (8 slots) and two effect slots (routing, type and amount)
+- Built-in value names for wavetables, mod sources and targets, filter and FX types, chord, scale, LFO ratio and more. Missing names can be taught under CC Table → Value names.
 - Mapping Wizard that assigns each control to a MIDI CC once on the Protein
 - Moving mapped controls on the device moves the controls in the app
 - Name the slots of the modulation matrix (e.g. “Vibrato”)

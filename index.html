@@ -31,7 +31,13 @@ header h1 span{color:var(--accent)}
 .banner{margin:12px 16px 0;padding:10px 14px;border-radius:8px;background:#3a2a10;border:1px solid var(--warn);color:#ffe2b0;display:none}
 main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent2);display:flex;justify-content:space-between;align-items:center}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text);display:flex;justify-content:space-between;align-items:center}
+/* Colored knob caps like the device: blue (Table, Cutoff), light grey (Wave, Resonance) */
+.knob.blue svg circle{fill:#3a9fd6;stroke:#444}
+.knob.light svg circle{fill:#c9ced4;stroke:#444}
+.knob.blue svg line.ptr,.knob.light svg line.ptr{stroke:#0b1620;stroke-width:3}
+/* Section titles like the device print: narrow, tall, light, underlined */
+.card h2 .ttl{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:400;font-size:17px;letter-spacing:1.4px;padding-bottom:2px;border-bottom:1px solid currentColor}
 .card h2 .cnt{font-size:11px;color:var(--muted);letter-spacing:0;text-transform:none}
 .card.wide{grid-column:1/-1}
 @media (min-width:720px){.card.span2{grid-column:span 2}}
@@ -219,7 +225,7 @@ const LFO_SHAPES = ["Sine","Triangle","Pulse","Saw","Saw Up","Random","S & H"];
 // kind: uni (0..127), bi (center 64), list (discrete, names known), raw (0..127, name shown on the display)
 function P(id,name,kind,def,hint,opts){return {id,name,kind,def,hint,opts}}
 const SECTIONS = [];
-for (const n of [1,2]) SECTIONS.push({id:"osc"+n,title:"Oscillator "+n,params:[
+for (const n of [1,2]) SECTIONS.push({id:"osc"+n,title:"Wavetable "+n,params:[
   P(`o${n}_table`,"Table","list",0,`Wavetable section: select Osc ${n} in the display (turn Select), then turn the Table encoder.`,TABLES),
   P(`o${n}_wave`,"Wave","list",0,`Select Osc ${n} in the display, then turn the Wave knob.`,WAVES),
   P(`o${n}_level`,"Level","uni",100,`Select Osc ${n}, hold Shift and turn the Wave knob (Level).`),
@@ -392,12 +398,15 @@ function fmt(p,v){
 
 /* ---------- UI: knobs ---------- */
 const A0=-135,A1=135;
+const KNOB_COLORS={o1_table:"blue",o2_table:"blue",cutoff:"blue",o1_wave:"light",o2_wave:"light",reso:"light"};
 function arc(a0,a1,rad){const p=a=>[26+rad*Math.sin(a*Math.PI/180),26-rad*Math.cos(a*Math.PI/180)];
   const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0} A${rad} ${rad} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`}
 function makeKnob(p,small){
   const el=document.createElement("div");el.className="knob";el.tabIndex=0;
   el.title=p.secName+" · "+p.name;
   const sl=!!p.sec.env;if(sl)el.classList.add("slider");
+  // Colored caps as on the device
+  if(KNOB_COLORS[p.id])el.classList.add(KNOB_COLORS[p.id]);
   el.innerHTML=sl?`<button class="map" title="Mapping"></button>
    <svg viewBox="0 0 26 110"><rect x="10" y="5" width="6" height="100" rx="3" fill="#3a3e46"/>
    <rect class="fg" x="10" width="6" rx="3" fill="var(--accent)"/>
@@ -461,7 +470,7 @@ function buildPanel(){
   const root=document.getElementById("panel");root.innerHTML="";
   for(const s of SECTIONS){
     const c=document.createElement("section");c.className="card"+(s.wide?" wide":"")+(s.span2?" span2":"");
-    c.innerHTML=`<h2>${s.title}<span class="cnt"></span></h2>`;
+    c.innerHTML=`<h2><span class="ttl">${s.title}</span><span class="cnt"></span></h2>`;
     if(s.id==="mod"){
       const g=document.createElement("div");g.className="modgrid";
       for(let i=0;i<8;i++){const sl=document.createElement("div");sl.className="modslot";
