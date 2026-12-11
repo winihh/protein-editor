@@ -94,6 +94,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font-weight:500;font-size:12px}
 td input[type=number]{width:64px;padding:2px 5px}
+.card .note{margin:-8px 0 10px;font-size:11px;color:var(--muted)}
 .ok{color:var(--ok)} .muted{color:var(--muted)} .warn{color:var(--warn)}
 .progress{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:6px 0 12px}
 .progress div{height:100%;background:var(--ok);width:0}
@@ -211,7 +212,7 @@ td input[type=number]{width:64px;padding:2px 5px}
     <li><b>Channel:</b> Must match the Protein’s <i>Receive Channel</i> (Settings → MIDI), or set Omni to On on the Protein.</li>
     <li><b>Map once:</b> The Protein has no fixed CC list. With the <b>Mapping Wizard</b> you assign each app control once on the device. Light dots mark mapped controls; clicking a dot maps that one control. The Protein stores the mappings itself. The light dots are only remembered by the browser, separately for each browser and location. If you turn a mapped control on the Protein, it gets its light dot back automatically. Use “CC Table → Backup / Restore” to take your state to another browser.</li>
     <li><b>Tweak:</b> Drag controls with the mouse (up/down), use the mouse wheel or arrow keys. Hold <span class="kb">Shift</span> for finer steps. Controls with only 2 to 4 values (e.g. Voice, Routing) also step forward with a click. Double-click resets to the default. When you move mapped controls on the Protein, the app follows.</li>
-    <li><b>Effects:</b> The two effects are shared by all layers. Only <b>Routing</b> is set per layer: <i>FX 1</i> = FX 1 and FX 2 in series, <i>FX 2</i> = FX 2 only, <i>Out</i> = dry, no effects. Each effect type can only be used in one slot.</li>
+    <li><b>Effects:</b> The two effects are shared by all layers. Only <b>Routing</b> is set per layer: <i>FX 1</i> = FX 1 and FX 2 in series, <i>FX 2</i> = FX 2 only, <i>Out</i> = dry, no effects. Each effect type can only be used in one slot. The <b>Amount</b> (Dry/Wet) belongs to the effect, not to the slot, so the editor has <i>Rev Mix</i> and <i>Dly Mix</i> instead of FX 1/FX 2 Amount. The controls under <b>FX Parameters</b> only have an effect while that effect is set in FX 1 or FX 2. <i>Known Protein firmware issue:</i> turning Drive Dry/Wet on the device also sends CC 93, so <i>Dly Mix</i> in the editor jumps along. Sending from the editor is not affected.</li>
     <li><b>Save:</b> The app only sends live changes. To store a sound on the device, press <span class="kb">Shift</span> + <span class="kb">Save</span> on the Protein. You can also keep snapshots in the app.</li>
   </ol>
   <p class="muted">Notes: Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units. The Protein display shows the exact value. Whether a mapping applies only to the currently selected layer is not documented, so when in doubt work in Layer A. Unofficial tool, not made by Waldorf.</p>
@@ -294,9 +295,19 @@ SECTIONS.push({id:"mod",title:"Modulation Matrix",params:modParams,wide:true});
 SECTIONS.push({id:"fx",title:"Effects",compact:true,params:[
   Object.assign(P("fx_route","Routing","list",0,"Press the Layer button, choose the “FX” field with the Select encoder and press Select to switch. FX 1: FX 1 and FX 2 in series. FX 2: FX 2 only. Out: dry, no effects.",["FX 1","FX 2","Out"]),{cc:111}),
   P("fx1_type","FX1 Type","raw",0,"Select FX 1 in the display, then turn the Type knob."),
-  P("fx1_amt","FX1 Amt","uni",0,"Select FX 1, turn the Amount knob."),
   P("fx2_type","FX2 Type","raw",0,"Select FX 2 in the display, turn the Type knob."),
-  P("fx2_amt","FX2 Amt","uni",0,"Select FX 2, turn the Amount knob."),
+]});
+SECTIONS.push({id:"fxpar",title:"FX Parameters",span2:true,compact:true,note:"Only active while the effect is selected in FX 1 or FX 2.",params:[
+  // Effect parameters belong to one effect and only work while it sits in FX 1 or FX 2. That includes Dry/Wet (Amount),
+  // so there is one mix control each for Delay and Reverb. Fixed CCs = the last free ones of the standard layout;
+  // poolAfter: the mix controls keep the pool slots of the former FX1/FX2 Amount (after FX1/FX2 Type), so no other number moves.
+  Object.assign(P("drv_amt","Drive","uni",0,"Set Drive in FX 1 or FX 2 and select that slot. Hold Shift and turn Type (Param) to “Amount”, then turn the Value knob. Only works while Drive is selected."),{cc:55}),
+  Object.assign(P("dly_mix","Dly Mix","uni",0,"Set Delay in FX 1 or FX 2 and select that slot, then turn the Amount knob (Dry/Wet). Only works while Delay is selected."),{poolAfter:"fx2_type"}),
+  Object.assign(P("dly_fb","Dly Fdbk","uni",0,"Set Delay in FX 1 or FX 2 and select that slot. Hold Shift and turn Type (Param) to “Feedback”, then turn the Value knob. Only works while Delay is selected."),{cc:35}),
+  Object.assign(P("dly_time","Dly Time","uni",0,"Set Delay in FX 1 or FX 2 and select that slot. Set Link to On. Hold Shift and turn Type (Param) to “Left”, then turn the Value knob. Only works while Delay is selected."),{cc:54}),
+  Object.assign(P("rev_mix","Rev Mix","uni",0,"Set Reverb in FX 1 or FX 2 and select that slot, then turn the Amount knob (Dry/Wet). Only works while Reverb is selected."),{poolAfter:"fx1_type"}),
+  Object.assign(P("rev_time","Rev Time","uni",0,"Set Reverb in FX 1 or FX 2 and select that slot. Hold Shift and turn Type (Param) to “Time”, then turn the Value knob. Only works while Reverb is selected."),{cc:117}),
+  Object.assign(P("rev_color","Rev Color","bi",64,"Set Reverb in FX 1 or FX 2 and select that slot. Hold Shift and turn Type (Param) to “Color”, then turn the Value knob. Negative = darker, positive = brighter. Only works while Reverb is selected."),{cc:118}),
 ]});
 
 const PARAMS = SECTIONS.flatMap(s=>s.params.map(p=>(p.sec=s,p.secName=s.title,p)));
@@ -358,9 +369,10 @@ const BUILTIN_NAMES={"src":{"0":"Off","1":"Wave Env","2":"Filter Env","3":"Amp E
 const CC_POOL = [3,4,5,8,9,...r(12,21),...r(33,37),...r(39,63),...r(70,73),...r(75,97),...r(102,119)];
 function r(a,b){const o=[];for(let i=a;i<=b;i++)o.push(i);return o}
 // Params with a fixed number (p.cc) first, the rest in order from the pool, so numbers stay stable when controls are added.
-const OLD_CC = {};{let i=0;for(const p of PARAMS)OLD_CC[p.id]=p.cc!==undefined?p.cc:CC_POOL[i++]}
+const POOL_ORDER=PARAMS.filter(p=>!p.poolAfter).flatMap(p=>[p,...PARAMS.filter(q=>q.poolAfter===p.id)]);
+const OLD_CC = {};{let i=0;for(const p of POOL_ORDER)OLD_CC[p.id]=p.cc!==undefined?p.cc:CC_POOL[i++]}
 // Common CC numbers (MIDI convention) that many keyboards and controllers use by default
-const STANDARD_CC={cutoff:74,reso:71,aenv_a:73,aenv_d:75,aenv_r:72,glide:5,volume:7,pan:10,lfo1_speed:76,fx1_amt:91,fx2_amt:93};
+const STANDARD_CC={cutoff:74,reso:71,aenv_a:73,aenv_d:75,aenv_r:72,glide:5,volume:7,pan:10,lfo1_speed:76,rev_mix:91,dly_mix:93};
 // Put standard CCs into a layout. Whoever had the number before gets the standard parameter’s old number in exchange.
 function withStandard(m){m={...m};for(const [id,t] of Object.entries(STANDARD_CC)){const h=Object.keys(m).find(k=>m[k]===t&&k!==id);if(h)m[h]=m[id];m[id]=t}return m}
 const STD_CC=withStandard(OLD_CC);
@@ -477,6 +489,7 @@ function buildPanel(){
   for(const s of SECTIONS){
     const c=document.createElement("section");c.className="card"+(s.wide?" wide":"")+(s.span2?" span2":"");
     c.innerHTML=`<h2><span class="ttl">${s.title}</span><span class="cnt"></span></h2>`;
+    if(s.note){const n=document.createElement("p");n.className="note";n.textContent=s.note;c.appendChild(n)}
     if(s.id==="mod"){
       const g=document.createElement("div");g.className="modgrid";
       for(let i=0;i<8;i++){const sl=document.createElement("div");sl.className="modslot";

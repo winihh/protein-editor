@@ -8,7 +8,7 @@ A browser-based sound editor for the **Waldorf Protein** wavetable synthesizer. 
 
 ## Features
 
-- 88 controls for the two wavetable oscillators (Wavetable 1/2), voice mode (Poly/Mono/Legato), glide/chord, filter with filter type, three envelopes (as sliders), amp, flavour, two LFOs (with Free/Clocked and Voice/Global), arpeggiator (with mode Off/Arp/Seq), the modulation matrix (8 slots) and two effect slots (routing, type and amount)
+- 93 controls for the two wavetable oscillators (Wavetable 1/2), voice mode (Poly/Mono/Legato), glide/chord, filter with filter type, three envelopes (as sliders), amp, flavour, two LFOs (with Free/Clocked and Voice/Global), arpeggiator (with mode Off/Arp/Seq), the modulation matrix (8 slots) and two effect slots (routing and type) plus seven effect parameters: drive amount, delay mix, feedback and time, reverb mix, time and color
 - Built-in value names for wavetables, mod sources and targets, filter and FX types, chord, scale, LFO ratio and more. Missing names can be taught under CC Table → Value names.
 - Mapping Wizard that assigns each control to a MIDI CC once on the Protein
 - Moving mapped controls on the device moves the controls in the app
@@ -52,7 +52,10 @@ Important parameters use the CC numbers that many keyboards and controllers use 
 | Glide | 5 |
 | Volume / Pan | 7 / 10 |
 | LFO 1 Speed | 76 |
-| FX1 / FX2 Amount | 91 / 93 |
+| Reverb Mix / Delay Mix | 91 / 93 |
+| Delay Feedback / Delay Time | 35 / 54 |
+| Drive Amount | 55 |
+| Reverb Time / Reverb Color | 117 / 118 |
 
 Note: In MPE mode the Protein uses CC 74 as the Y axis. If you play with an MPE controller, better move Cutoff to another number in the CC Table.
 
@@ -60,7 +63,9 @@ Note: In MPE mode the Protein uses CC 74 as the Y axis. If you play with an MPE 
 
 - Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units.
 - It is not documented whether a mapping applies to all layers or only the selected one.
-- The individual effect parameters (e.g. reverb time, delay feedback) have no controls of their own. They are set on the Protein.
+- On the Protein the Amount (Dry/Wet) belongs to each effect, not to the FX slot. So there is no FX 1/FX 2 Amount, only Reverb Mix and Delay Mix.
+- Only seven effect parameters have controls (drive; delay mix, feedback and time; reverb mix, time and color). They only work while that effect is set in FX 1 or FX 2; all other effect parameters are set on the Protein.
+- Protein firmware issue: turning Drive Dry/Wet on the device also sends CC 93 (Delay Mix), so Dly Mix in the editor jumps along. Sending from the editor only changes Delay Dry/Wet, as it should.
 - Sound dumps via SysEx are not supported because the format is not published.
 
 ## Use locally
