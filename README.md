@@ -78,7 +78,7 @@ Made by Winfrid Tiede with Claude.
 
 ## Support
 
-☕ Enjoying the editor? Buy me a coffee: [paypal.me/wini](https://paypal.me/wini)
+Enjoying the editor? Buy me a coffee: [paypal.me/wini](https://paypal.me/wini)
 
 This editor is an unofficial tool. Donations go to me, not to Waldorf Music.
 
