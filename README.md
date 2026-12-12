@@ -22,6 +22,7 @@ A browser-based sound editor for the **Waldorf Protein** wavetable synthesizer. 
 ## Requirements
 
 - **Chrome or Edge** on Mac, Windows or Linux. Safari does not support Web MIDI.
+- **iPad:** use a browser with Web MIDI support, e.g. **“Web MIDI Browser”** from the App Store, and connect the Protein via USB-C.
 - Protein connected to the computer via USB-C
 - Recommended: Protein firmware **1.03 or later**. Only from this version are list values and bipolar values handled properly via CC.
 
