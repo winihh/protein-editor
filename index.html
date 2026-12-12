@@ -16,6 +16,8 @@
 <meta property="og:description" content="Free Web MIDI sound editor for the Waldorf Protein synthesizer. Wavetables, filter, envelopes, LFOs, arp, mod matrix and FX in your browser – no install.">
 <meta property="og:url" content="https://winihh.github.io/protein-editor/">
 <meta property="og:image" content="https://winihh.github.io/protein-editor/og-image.png">
+<meta property="og:image:secure_url" content="https://winihh.github.io/protein-editor/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Screenshot of the Protein Editor with knobs for wavetables, filter and envelopes">
@@ -117,6 +119,8 @@ footer{padding:0 16px 24px;display:grid;grid-template-columns:2fr 1fr;gap:14px}
 .wz-hint{background:var(--panel2);border-left:3px solid var(--accent2);padding:8px 10px;border-radius:4px;margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .spacer{flex:1}
+.sharenote{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--warn);background:#2a2418;color:#e8dcc4;font-size:12px}
+.sharedone{margin-top:12px;padding:10px 12px;border-radius:8px;background:#1f3320;border:1px solid #6fae5a;color:#cfe9c6;font-size:13px}
 .about{margin:14px 0 12px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--muted)}
 .about b{color:var(--text)}.about a{color:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -139,7 +143,7 @@ td input[type=number]{width:64px;padding:2px 5px}
 <body>
 <header>
   <div class="hrow">
-    <h1>PROTEIN <span>Editor</span> <small id="appVer" style="font-size:11px;color:var(--muted);font-weight:400">v1.44</small></h1>
+    <h1>PROTEIN <span>Editor</span> <small id="appVer" style="font-size:11px;color:var(--muted);font-weight:400">v1.45</small></h1>
     <span class="status"><span class="dot" id="midiDot"></span><span id="midiStatus">MIDI not connected</span></span>
     <span class="spacer"></span>
     <div class="btns">
@@ -237,10 +241,22 @@ td input[type=number]{width:64px;padding:2px 5px}
 <!-- Snapshots -->
 <div class="modal" id="snapModal"><div class="dlg">
   <h3>Snapshots</h3>
-  <p class="muted" style="margin-top:0">A snapshot stores all control values of this app in the browser. “Load” sends them to the Protein. To store them permanently on the device, then press Shift + Save on the Protein.</p>
-  <div class="row" style="margin-top:0"><input type="text" id="snapName" placeholder="Name, e.g. Glass Pad" style="flex:1"><button class="primary" id="snapSave">Save current state</button></div>
+  <p class="muted" style="margin-top:0">A snapshot stores all control values of this app in the browser. “Load” sends them to the Protein. To store them permanently on the device, then press Shift + Save on the Protein. “Share” copies a link with the sound, e.g. for a forum post. Whoever opens the link finds the sound here as a snapshot.</p>
+  <p class="sharenote">Snapshots store the editor’s values, not the sound in the Protein – the editor cannot read presets from the device. Best for sounds you build or fine-tune in the editor.</p>
+  <div class="row" style="margin-top:0"><input type="text" id="snapName" placeholder="Name, e.g. Glass Pad" style="flex:1"><button class="primary" id="snapSave">Save current state</button><button id="snapShare" title="Copy a link with the current sound. Whoever opens it gets the sound as a snapshot.">Share …</button></div>
   <div id="snapList" style="margin-top:12px"></div>
   <div class="row"><button class="small" id="snapExport">Back up everything (.json)</button><label class="small" style="cursor:pointer"><input type="file" id="snapImport" accept=".json,application/json" style="display:none"><span class="kb" style="padding:4px 8px">Import …</span></label><span class="spacer"></span><button id="snapClose">Close</button></div>
+</div></div>
+
+<!-- Share a sound -->
+<div class="modal" id="shareModal"><div class="dlg" style="max-width:520px">
+  <h3>Share sound</h3>
+  <p class="muted" style="margin-top:0">Give the sound a name and copy the link. Paste it into a forum post, message or mail. Whoever opens it finds the sound under Snapshots and sends it to the Protein with “Load”.</p>
+  <p class="sharenote">Shared links contain the editor’s values, not the sound in the Protein – the editor cannot read presets from the device. Best for sounds you build or fine-tune in the editor.</p>
+  <div class="row" style="margin-top:0"><input type="text" id="shareName" maxlength="60" placeholder="Name, e.g. Glass Pad" style="flex:1"><button class="primary" id="shareCopy">Copy link</button></div>
+  <input type="text" id="shareUrl" readonly style="width:100%;margin-top:10px;font-size:12px;color:var(--muted)" onclick="this.select()">
+  <div id="shareDone" class="sharedone" hidden>✓ Link copied to the clipboard. Now paste it with <span class="kb">Cmd</span> + <span class="kb">V</span> (Windows: <span class="kb">Ctrl</span> + <span class="kb">V</span>).</div>
+  <div class="row"><span class="spacer"></span><button id="shareClose">Close</button></div>
 </div></div>
 
 <!-- Help -->
@@ -253,6 +269,7 @@ td input[type=number]{width:64px;padding:2px 5px}
     <li><b>Tweak:</b> Drag controls with the mouse (up/down), use the mouse wheel or arrow keys. Hold <span class="kb">Shift</span> for finer steps. Controls with only 2 to 4 values (e.g. Voice, Routing) also step forward with a click. Double-click resets to the default. When you move mapped controls on the Protein, the app follows.</li>
     <li><b>Effects:</b> The two effects are shared by all layers. Only <b>Routing</b> is set per layer: <i>FX 1</i> = FX 1 and FX 2 in series, <i>FX 2</i> = FX 2 only, <i>Out</i> = dry, no effects. Each effect type can only be used in one slot. The <b>Amount</b> (Dry/Wet) belongs to the effect, not to the slot, so the editor has <i>Rev Mix</i> and <i>Dly Mix</i> instead of FX 1/FX 2 Amount. The controls under <b>Selected FX Parameters</b> only have an effect while that effect is set in FX 1 or FX 2. <i>Known Protein firmware issue:</i> turning Drive Dry/Wet on the device also sends CC 93, so <i>Dly Mix</i> in the editor jumps along. Sending from the editor is not affected.</li>
     <li><b>Save:</b> The app only sends live changes. To store a sound on the device, press <span class="kb">Shift</span> + <span class="kb">Save</span> on the Protein. You can also keep snapshots in the app.</li>
+    <li><b>Share:</b> In <b>Snapshots</b>, “Share” copies a link with the sound. Whoever opens it finds the sound as a new snapshot and sends it with “Load”. Only mapped controls are sent. Note: snapshots and links contain the <i>editor’s</i> values. The editor cannot read presets from the Protein, so this works best for sounds you build or fine-tune in the editor.</li>
   </ol>
   <p class="muted">Notes: Continuous values are shown as CC values (0–127, bipolar −64…+63), not in Protein units. The Protein display shows the exact value. Mapped CCs only reach <b>Layer A</b> (tested: neither the selected layer nor other MIDI channels in Multi mode change this). Edit sounds in Layer A. Unofficial tool, not made by Waldorf.</p>
   <div class="about">
@@ -392,7 +409,7 @@ const NAME_GROUPS={
   arpoct:{title:"Arp Octaves",ids:["arp_oct"],hint:ARP_HINT("Octaves")+" Turn fully left, then step by step to the right.",
     cands:["1","2","3","4","5","6"]},
   arpreset:{title:"Arp Reset",ids:["arp_reset"],hint:ARP_HINT("Reset")+" Turn fully left, then step by step to the right.",
-    cands:["Off",...r(1,32).map(String)]},
+    cands:["Off",...r(2,16).map(String)]},
   arppat:{title:"Arp Pattern",ids:["arp_pat"],hint:ARP_HINT("Pattern")+" Turn fully left, then step by step to the right.",
     cands:r(1,16).map(n=>"Pattern "+n)},
   fxroute:{title:"FX routing (FX 1/FX 2/Out)",ids:["fx_route"],hint:"Press the Layer button, choose the “FX” field with the Select encoder and press Select to step through FX 1, FX 2 and Out.",
@@ -409,7 +426,7 @@ const NAME_GROUPS={
 };
 for(const [g,d] of Object.entries(NAME_GROUPS))d.ids.forEach(id=>BYID[id].ng=g);
 // Built-in name tables from learned device data: {group:{ccValue:"Name"}}
-const BUILTIN_NAMES={"src":{"0":"Off","1":"Wave Env","2":"Filter Env","3":"Amp Env","4":"LFO1","5":"LFO1*MW","6":"LFO1*AT","7":"LFO2","8":"LFO2*MW","9":"LFO2*AT","10":"Mod Wheel","11":"Pitch Bend","12":"Note PB","13":"Ch Press","14":"Poly AT","15":"MPE Y","16":"Pedal","17":"Expression","18":"Breath","19":"CC22","20":"CC23","21":"CC24","22":"CC25","23":"CC26","24":"CC27","25":"CC28","26":"CC29","27":"CC30","28":"CC31","29":"Keytrack","30":"Velocity","31":"Rel Velo","32":"Random","33":"Random Bipol","34":"Constant"},"tgt":{"2":"Off","7":"Wave 1","11":"Wave 2","16":"Pitch","21":"O1 Pitch","26":"O2 Pitch","30":"O1 Vol","35":"O2 Vol","40":"Dirt","45":"Cutoff","49":"Resonance","54":"Volume","59":"Pan","64":"LFO1 Speed","68":"LFO2 Speed","73":"Wave Env Att","78":"Wave Env Dec","82":"Wave Env Sus","87":"Wave Env Rel","92":"Filter Env Att","97":"Filter Env Dec","101":"Filter Env Sus","106":"Filter Env Rel","111":"Amp Env Att","116":"Amp Env Dec","120":"Amp Env Sus","125":"Amp Env Rel"},"ftype":{"10":"LP 24 dB","32":"LP 12 dB","53":"HP 24 dB","74":"HP 12 dB","96":"Drive","117":"Bypass"},"chord":{"3":"Major","11":"Minor","18":"Sus 4","26":"Dimin","33":"Aug","41":"Fourth","48":"Maj7","56":"Min 7","64":"Dom 7","71":"Sus 4/7","79":"Maj6","86":"Min+7","94":"Dim 7","101":"Aug b7","109":"Aug m7","116":"Domb6/7","124":"Min +7"},"scale":{"2":"Chromatic","8":"Whole","13":"Dim","18":"Maj Pent","24":"Min Pent","29":"Maj","34":"Min","40":"Dor","45":"Phr","50":"Lyd","56":"Mix","61":"Loc","66":"Melo","72":"HarmMin","77":"LydAugm","82":"LydDom","88":"Mix 6b","93":"Half Dim","98":"Altered","104":"BluesMin","109":"BluesMaj","114":"Octat","120":"Min 3","125":"4th"},"fxtype":{"6":"Bypass","19":"Chorus","32":"Flange","44":"Phase","57":"Trem","70":"Drive","83":"Compr","96":"EQ","108":"Delay","121":"Reverb"},"arplen":{"3":"1/1","11":"1/2d","18":"1/2","26":"1/4d","33":"1/4","41":"1/8d","48":"1/4t","56":"1/8","64":"1/16d","71":"1/8t","79":"1/16","86":"1/32d","94":"1/16t","101":"1/32","109":"1/64d","116":"1/32t","124":"1/64"},"table":{"0":"01 Resonant","1":"02 Resonant2","2":"03 Mallet","3":"04 SqrSweep","4":"05 Bellish","5":"06 PulSweep","6":"07 SawSweep","7":"08 MelloSaw","8":"09 Feedback","9":"10 Add Harm","10":"11 Reso 3 HP","11":"12 Wind Syn","12":"13 HighHarm","13":"14 Clipper","14":"15 OrganSyn","15":"16 SquareSaw","16":"17 Formant1","17":"18 Polated","18":"19 Transient","19":"20 Electr.P","20":"21 Robotic","21":"22 Strong H","22":"23 PercOrgan","23":"24 ClipSwep","24":"25 ResoHrms","25":"26 2 Echoes","26":"27 Formant2","27":"28 FmntVocl","28":"29 MW Sync","29":"30 MicroPWM","30":"31 Glassy","31":"32 SquareHP","32":"33 SawSync1","33":"34 SawSync2","34":"35 SawSync3","35":"36 PulSync1","36":"37 PulSync2","37":"38 PulSync3","38":"39 SinSync1","39":"40 SinSync2","40":"41 SinSync3","41":"42 PWM Pulse","42":"43 PWM Saw","43":"44 Fuzz Wave","44":"45 Distortd","45":"46 HeavyFuz","46":"47 Fuzz Sync","47":"48 K+St.#1","48":"49 K+St.#2","49":"50 K+St.#3","50":"51 from1to5","51":"52 19 / 20","52":"53 WTrip 1","53":"54 WTrip 2","54":"55 WTrip 3","55":"56 WTrip 4","56":"57 MaleVoice","57":"58 LowPiano","58":"59 ResoSwep","59":"60 XmasBell","60":"61 FM Piano","61":"62 Fat Organ","62":"63 Vibes","63":"64 Chorus 2"},"fxroute":{"21":"FX 1","64":"FX 2","106":"Out"},"voice":{"21":"Poly","64":"Mono","106":"Legato"},"arpmode":{"21":"Off","64":"Arp","106":"Seq"},"lfoclock":{"32":"Free","96":"Clocked"},"lfosync":{"32":"Voice","96":"Global"},"lforatio":{"3":"4/1","10":"3/1","17":"2/1","24":"1/1","32":"1/2d","39":"1/2","46":"1/4d","53":"1/4","60":"1/8d","67":"1/4t","74":"1/8","81":"1/16d","88":"1/8t","96":"1/16","103":"1/16t","110":"1/32","117":"1/32t","124":"1/64"},"table2":{"0":"01 Resonant","1":"02 Resonant2","2":"03 Mallet","3":"04 SqrSweep","4":"05 Bellish","5":"06 PulSweep","6":"07 SawSweep","7":"08 MelloSaw","8":"09 Feedback","9":"10 Add Harm","10":"11 Reso 3 HP","11":"12 Wind Syn","12":"13 HighHarm","13":"14 Clipper","14":"15 OrganSyn","15":"16 SquareSaw","16":"17 Formant1","17":"18 Polated","18":"19 Transient","19":"20 Electr.P","20":"21 Robotic","21":"22 Strong H","22":"23 PercOrgan","23":"24 ClipSwep","24":"25 ResoHrms","25":"26 2 Echoes","26":"27 Formant2","27":"28 FmntVocl","28":"29 MW Sync","29":"30 MicroPWM","30":"31 Glassy","31":"32 SquareHP","32":"33 SawSync1","33":"34 SawSync2","34":"35 SawSync3","35":"36 PulSync1","36":"37 PulSync2","37":"38 PulSync3","38":"39 SinSync1","39":"40 SinSync2","40":"41 SinSync3","41":"42 PWM Pulse","42":"43 PWM Saw","43":"44 Fuzz Wave","44":"45 Distortd","45":"46 HeavyFuz","46":"47 Fuzz Sync","47":"48 K+St.#1","48":"49 K+St.#2","49":"50 K+St.#3","50":"51 from1to5","51":"52 19 / 20","52":"53 WTrip 1","53":"54 WTrip 2","54":"55 WTrip 3","55":"56 WTrip 4","56":"57 MaleVoice","57":"58 LowPiano","58":"59 ResoSwep","59":"60 XmasBell","60":"61 FM Piano","61":"62 Fat Organ","62":"63 Vibes","63":"64 Chorus 2"}};
+const BUILTIN_NAMES={"src":{"0":"Off","1":"Wave Env","2":"Filter Env","3":"Amp Env","4":"LFO1","5":"LFO1*MW","6":"LFO1*AT","7":"LFO2","8":"LFO2*MW","9":"LFO2*AT","10":"Mod Wheel","11":"Pitch Bend","12":"Note PB","13":"Ch Press","14":"Poly AT","15":"MPE Y","16":"Pedal","17":"Expression","18":"Breath","19":"CC22","20":"CC23","21":"CC24","22":"CC25","23":"CC26","24":"CC27","25":"CC28","26":"CC29","27":"CC30","28":"CC31","29":"Keytrack","30":"Velocity","31":"Rel Velo","32":"Random","33":"Random Bipol","34":"Constant"},"tgt":{"2":"Off","7":"Wave 1","11":"Wave 2","16":"Pitch","21":"O1 Pitch","26":"O2 Pitch","30":"O1 Vol","35":"O2 Vol","40":"Dirt","45":"Cutoff","49":"Resonance","54":"Volume","59":"Pan","64":"LFO1 Speed","68":"LFO2 Speed","73":"Wave Env Att","78":"Wave Env Dec","82":"Wave Env Sus","87":"Wave Env Rel","92":"Filter Env Att","97":"Filter Env Dec","101":"Filter Env Sus","106":"Filter Env Rel","111":"Amp Env Att","116":"Amp Env Dec","120":"Amp Env Sus","125":"Amp Env Rel"},"ftype":{"10":"LP 24 dB","32":"LP 12 dB","53":"HP 24 dB","74":"HP 12 dB","96":"Drive","117":"Bypass"},"chord":{"3":"Major","11":"Minor","18":"Sus 4","26":"Dimin","33":"Aug","41":"Fourth","48":"Maj7","56":"Min 7","64":"Dom 7","71":"Sus 4/7","79":"Maj6","86":"Min+7","94":"Dim 7","101":"Aug b7","109":"Aug m7","116":"Domb6/7","124":"Min +7"},"scale":{"2":"Chromatic","8":"Whole","13":"Dim","18":"Maj Pent","24":"Min Pent","29":"Maj","34":"Min","40":"Dor","45":"Phr","50":"Lyd","56":"Mix","61":"Loc","66":"Melo","72":"HarmMin","77":"LydAugm","82":"LydDom","88":"Mix 6b","93":"Half Dim","98":"Altered","104":"BluesMin","109":"BluesMaj","114":"Octat","120":"Min 3","125":"4th"},"fxtype":{"6":"Bypass","19":"Chorus","32":"Flange","44":"Phase","57":"Trem","70":"Drive","83":"Compr","96":"EQ","108":"Delay","121":"Reverb"},"arplen":{"3":"1/1","11":"1/2d","18":"1/2","26":"1/4d","33":"1/4","41":"1/8d","48":"1/4t","56":"1/8","64":"1/16d","71":"1/8t","79":"1/16","86":"1/32d","94":"1/16t","101":"1/32","109":"1/64d","116":"1/32t","124":"1/64"},"table":{"0":"01 Resonant","1":"02 Resonant2","2":"03 Mallet","3":"04 SqrSweep","4":"05 Bellish","5":"06 PulSweep","6":"07 SawSweep","7":"08 MelloSaw","8":"09 Feedback","9":"10 Add Harm","10":"11 Reso 3 HP","11":"12 Wind Syn","12":"13 HighHarm","13":"14 Clipper","14":"15 OrganSyn","15":"16 SquareSaw","16":"17 Formant1","17":"18 Polated","18":"19 Transient","19":"20 Electr.P","20":"21 Robotic","21":"22 Strong H","22":"23 PercOrgan","23":"24 ClipSwep","24":"25 ResoHrms","25":"26 2 Echoes","26":"27 Formant2","27":"28 FmntVocl","28":"29 MW Sync","29":"30 MicroPWM","30":"31 Glassy","31":"32 SquareHP","32":"33 SawSync1","33":"34 SawSync2","34":"35 SawSync3","35":"36 PulSync1","36":"37 PulSync2","37":"38 PulSync3","38":"39 SinSync1","39":"40 SinSync2","40":"41 SinSync3","41":"42 PWM Pulse","42":"43 PWM Saw","43":"44 Fuzz Wave","44":"45 Distortd","45":"46 HeavyFuz","46":"47 Fuzz Sync","47":"48 K+St.#1","48":"49 K+St.#2","49":"50 K+St.#3","50":"51 from1to5","51":"52 19 / 20","52":"53 WTrip 1","53":"54 WTrip 2","54":"55 WTrip 3","55":"56 WTrip 4","56":"57 MaleVoice","57":"58 LowPiano","58":"59 ResoSwep","59":"60 XmasBell","60":"61 FM Piano","61":"62 Fat Organ","62":"63 Vibes","63":"64 Chorus 2"},"fxroute":{"21":"FX 1","64":"FX 2","106":"Out"},"voice":{"21":"Poly","64":"Mono","106":"Legato"},"arpmode":{"21":"Off","64":"Arp","106":"Seq"},"lfoclock":{"32":"Free","96":"Clocked"},"lfosync":{"32":"Voice","96":"Global"},"lforatio":{"3":"4/1","10":"3/1","17":"2/1","24":"1/1","32":"1/2d","39":"1/2","46":"1/4d","53":"1/4","60":"1/8d","67":"1/4t","74":"1/8","81":"1/16d","88":"1/8t","96":"1/16","103":"1/16t","110":"1/32","117":"1/32t","124":"1/64"},"table2":{"0":"01 Resonant","1":"02 Resonant2","2":"03 Mallet","3":"04 SqrSweep","4":"05 Bellish","5":"06 PulSweep","6":"07 SawSweep","7":"08 MelloSaw","8":"09 Feedback","9":"10 Add Harm","10":"11 Reso 3 HP","11":"12 Wind Syn","12":"13 HighHarm","13":"14 Clipper","14":"15 OrganSyn","15":"16 SquareSaw","16":"17 Formant1","17":"18 Polated","18":"19 Transient","19":"20 Electr.P","20":"21 Robotic","21":"22 Strong H","22":"23 PercOrgan","23":"24 ClipSwep","24":"25 ResoHrms","25":"26 2 Echoes","26":"27 Formant2","27":"28 FmntVocl","28":"29 MW Sync","29":"30 MicroPWM","30":"31 Glassy","31":"32 SquareHP","32":"33 SawSync1","33":"34 SawSync2","34":"35 SawSync3","35":"36 PulSync1","36":"37 PulSync2","37":"38 PulSync3","38":"39 SinSync1","39":"40 SinSync2","40":"41 SinSync3","41":"42 PWM Pulse","42":"43 PWM Saw","43":"44 Fuzz Wave","44":"45 Distortd","45":"46 HeavyFuz","46":"47 Fuzz Sync","47":"48 K+St.#1","48":"49 K+St.#2","49":"50 K+St.#3","50":"51 from1to5","51":"52 19 / 20","52":"53 WTrip 1","53":"54 WTrip 2","54":"55 WTrip 3","55":"56 WTrip 4","56":"57 MaleVoice","57":"58 LowPiano","58":"59 ResoSwep","59":"60 XmasBell","60":"61 FM Piano","61":"62 Fat Organ","62":"63 Vibes","63":"64 Chorus 2"},"arpreset":{"4":"Off","12":"2","20":"3","28":"4","36":"5","44":"6","52":"7","60":"8","68":"9","76":"10","84":"11","92":"12","100":"13","108":"14","116":"15","124":"16"},"arppat":{"4":"Pattern 1","12":"Pattern 2","20":"Pattern 3","28":"Pattern 4","36":"Pattern 5","44":"Pattern 6","52":"Pattern 7","60":"Pattern 8","68":"Pattern 9","76":"Pattern 10","84":"Pattern 11","92":"Pattern 12","100":"Pattern 13","108":"Pattern 14","116":"Pattern 15","124":"Pattern 16"}};
 // Free CCs: avoids 0/32 (Bank), 1/2/11/64 (fixed mod sources), 6/38/98-101 (RPN/NRPN), 7/10, 22-31 (mod sources), 65-69 (pedals), 74 (MPE Y), 120-127 (Mode)
 const CC_POOL = [3,4,5,8,9,...r(12,21),...r(33,37),...r(39,63),...r(70,73),...r(75,97),...r(102,119)];
 function r(a,b){const o=[];for(let i=a;i<=b;i++)o.push(i);return o}
@@ -582,6 +599,9 @@ function onMidi(e){
       if(nmGroup&&BYID[id].ng===nmGroup&&modal("nmModal").classList.contains("open"))nmReceive(d2);
     }
   }else if(type===0x90&&d2>0)log(`← Note on ${noteName(d1)} vel ${d2}`,"in");
+  // Preset change on the device? Log it so we can see whether the Protein sends Program Change
+  else if(type===0xC0)log(`← Program Change ${d1+1} (ch ${ch})`,"in");
+  else if(st===0xF0)log(`← SysEx (${e.data.length} bytes)`,"in");
   else if(type===0xC0)log(`← Program Change ${d1+1}`,"in");
   else if(st===0xF0)log(`← SysEx (${e.data.length} bytes)`,"in");
 }
@@ -737,9 +757,9 @@ let snaps=store.get("snaps",[]);
 function renderSnaps(){const l=document.getElementById("snapList");
   if(!snaps.length){l.innerHTML='<p class="muted">No snapshots yet.</p>';return}
   l.innerHTML="";snaps.forEach((s,i)=>{const d=document.createElement("div");d.className="snap";
-    d.innerHTML=`<span class="n"></span><span class="muted" style="font-size:12px">${new Date(s.t).toLocaleString()}</span><button class="small">Load</button><button class="small">✕</button>`;
+    d.innerHTML=`<span class="n"></span><span class="muted" style="font-size:12px">${new Date(s.t).toLocaleString()}</span><button class="small">Load</button><button class="small" title="Copy a link to this sound">Share</button><button class="small">✕</button>`;
     d.querySelector(".n").textContent=s.name;
-    const [ld,del]=d.querySelectorAll("button");
+    const [ld,sh,del]=d.querySelectorAll("button");sh.onclick=()=>shareSound(s.name,s.values);
     ld.onclick=()=>{Object.assign(values,s.values);persist();refreshAll();sendAll();toast(`“${s.name}” loaded and sent`)};
     del.onclick=()=>{if(confirm(`Delete snapshot “${s.name}”?`)){snaps.splice(i,1);store.set("snaps",snaps);renderSnaps()}};
     l.appendChild(d)})}
@@ -747,6 +767,45 @@ document.getElementById("btnSnap").onclick=()=>{renderSnaps();modal("snapModal")
 document.getElementById("snapClose").onclick=()=>modal("snapModal").classList.remove("open");
 document.getElementById("snapSave").onclick=()=>{const n=document.getElementById("snapName").value.trim()||("Snapshot "+(snaps.length+1));
   snaps.unshift({name:n,t:Date.now(),values:{...values}});store.set("snaps",snaps);document.getElementById("snapName").value="";renderSnaps();toast("Saved")};
+/* ---------- Share links ----------
+   #s=1.<base64url of one byte per control>&n=<name>. The order below is frozen for version 1:
+   new controls must be appended here (old links then simply keep the defaults for them). */
+const SHARE_ORDER="o1_table o1_wave o1_level o1_env o1_vel o1_semi o1_detune o2_table o2_wave o2_level o2_env o2_vel o2_semi o2_detune voice glide chord scale cutoff reso f_env f_type f_track f_vel dirt wenv_a wenv_d wenv_s wenv_r fenv_a fenv_d fenv_s fenv_r aenv_a aenv_d aenv_s aenv_r volume pan flavour lfo1_speed lfo1_shape lfo1_ratio lfo1_clock lfo1_sync lfo2_speed lfo2_shape lfo2_ratio lfo2_clock lfo2_sync arp_mode arp_bpm arp_len arp_dir arp_oct arp_swing arp_gate arp_reset arp_pat m1_src m1_tgt m1_amt m2_src m2_tgt m2_amt m3_src m3_tgt m3_amt m4_src m4_tgt m4_amt m5_src m5_tgt m5_amt m6_src m6_tgt m6_amt m7_src m7_tgt m7_amt m8_src m8_tgt m8_amt fx_route fx1_type fx2_type drv_amt dly_mix dly_fb dly_time rev_mix rev_time rev_color".split(" ");
+const SHARE_BASE=location.origin+location.pathname;
+function shareLink(name,vals){
+  const b=new Uint8Array(SHARE_ORDER.map(id=>Math.max(0,Math.min(127,vals[id]??(BYID[id]?defCC(BYID[id]):0)))));
+  const enc=btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return `${SHARE_BASE}#s=1.${enc}&n=${encodeURIComponent(name)}`}
+// Share dialog: name → link → copy, with a clear confirmation that stays until the dialog is closed
+let shareVals=null;
+const shName=document.getElementById("shareName"),shUrl=document.getElementById("shareUrl"),shDone=document.getElementById("shareDone");
+function shareUpdate(){shUrl.value=shareLink(shName.value.trim()||"My Protein sound",shareVals);shDone.hidden=true}
+function shareSound(name,vals){shareVals={...vals};shName.value=name;shareUpdate();
+  modal("shareModal").classList.add("open");shName.focus();shName.select()}
+shName.addEventListener("input",shareUpdate);
+shName.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("shareCopy").click()});
+document.getElementById("shareCopy").onclick=async()=>{shareUpdate();
+  try{await navigator.clipboard.writeText(shUrl.value)}catch(e){shUrl.focus();shUrl.select();document.execCommand&&document.execCommand("copy")}
+  shDone.hidden=false};
+document.getElementById("shareClose").onclick=()=>modal("shareModal").classList.remove("open");
+document.getElementById("snapShare").onclick=()=>shareSound(document.getElementById("snapName").value.trim(),values);
+// Opening a share link: add the sound as a snapshot (nothing is sent or overwritten), then show it
+function readShareLink(){
+  const h=new URLSearchParams(location.hash.slice(1)),sv=h.get("s");if(!sv)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  const [ver,data]=sv.split(".");
+  try{
+    if(ver!=="1"||!data)throw 0;
+    const bin=atob(data.replace(/-/g,"+").replace(/_/g,"/"));const vals={};
+    SHARE_ORDER.forEach((id,i)=>{if(i<bin.length&&BYID[id])vals[id]=Math.min(127,bin.charCodeAt(i))});
+    const name=(h.get("n")||"Shared sound").slice(0,60);
+    const same=snaps.find(x=>x.name===name&&SHARE_ORDER.every(id=>x.values[id]===vals[id]));
+    if(!same){snaps.unshift({name,t:Date.now(),values:{...values,...vals},shared:true});store.set("snaps",snaps)}
+    renderSnaps();modal("snapModal").classList.add("open");
+    toast(`Shared sound “${name}” added – click Load to send it to the Protein`);
+  }catch(e){toast("This share link is not valid")}}
+window.addEventListener("hashchange",readShareLink);
+setTimeout(readShareLink,300);
 // Backup: CC numbers, mapping state and snapshots in one file
 // Remember the location: Chrome/Edge can overwrite a chosen file later (File System Access API).
 // The file handle lives in IndexedDB because localStorage cannot store it.
