@@ -301,8 +301,8 @@ for (const n of [1,2]) SECTIONS.push({id:"osc"+n,title:"Wavetable "+n,params:[
   P(`o${n}_level`,"Level","uni",100,`Select Osc ${n}, hold Shift and turn the Wave knob (Level).`),
   P(`o${n}_env`,"Env Amnt","bi",64,`Select Osc ${n}, turn the Env Amnt knob of the wavetable section.`),
   P(`o${n}_vel`,"Vel","bi",64,`Select Osc ${n}, hold Shift and turn the Env Amnt knob (Vel).`),
-  P(`o${n}_semi`,"Semitone","bi",64,`Pitch section: select Osc ${n} in the display, turn the Semitone knob.`),
-  P(`o${n}_detune`,"Detune","bi",64,`Pitch section: select Osc ${n}, turn the Detune knob.`),
+  Object.assign(P(`o${n}_semi`,"Semitone","bi",64,`Pitch section: select Osc ${n} in the display, turn the Semitone knob.`),{range:24}),
+  Object.assign(P(`o${n}_detune`,"Detune","bi",64,`Pitch section: select Osc ${n}, turn the Detune knob.`),{range:1,dec:2}),
 ]});
 SECTIONS.push({id:"pitch",title:"Voice, Glide & Chord",params:[
   Object.assign(P("voice","Voice","list",0,"Press the Layer button, choose the “Voice” field with the Select encoder and press Select to switch between Poly, Mono and Legato.",["Poly","Mono","Legato"]),{cc:110}),
@@ -340,7 +340,7 @@ const ARP_HINT=x=>`Press Shift + Arp/Seq and go to the Arp page with Select. The
 const AP=(id,name,kind,def,x,cc,opts)=>Object.assign(P(id,name,kind,def,ARP_HINT(x),opts),{cc});
 SECTIONS.push({id:"arp",title:"Arpeggiator",span2:true,compact:true,params:[
   Object.assign(P("arp_mode","Mode","list",0,"Press Shift + Arp/Seq and click through with the Select encoder: Off, Arp, Seq. The arp only plays while keys are held (or Hold on the test keyboard).",["Off","Arp","Seq"]),{cc:112}),
-  AP("arp_bpm","Bpm","uni",64,"Bpm",102),
+  Object.assign(AP("arp_bpm","Bpm","uni",33,"Bpm",102),{bpm:true}),
   AP("arp_len","Step Length","list",10,"Step Length",103,["1/1","1/2d","1/2","1/4d","1/4","1/8d","1/4t","1/8","1/16d","1/8t","1/16","1/32d","1/16t","1/32","1/64d","1/32t","1/64"]),
   AP("arp_dir","Direction","list",0,"Play Direction",104,["Up","Down","Up-Down","Up | Down","Down-Up","Down | Up","Random"]),
   AP("arp_oct","Octaves","list",0,"Octaves",105,["1","2","3","4"]),
@@ -472,8 +472,10 @@ function nearest(arr,v){let b=arr[0];for(const x of arr)if(Math.abs(x-v)<Math.ab
 function fmt(p,v){
   if(p.ng){const ks=learned(p);if(ks&&(ks.length>=2||p.kind!=="list"))return names[p.ng][nearest(ks,v)]}
   if(p.kind==="list") return p.opts[ccToIdx(p,v)];
+  if(p.range){const d=(v-64)*p.range/(v>=64?63:64),r=p.dec?d.toFixed(p.dec):String(Math.round(d));return (+r>0?"+":"")+(+r===0?(p.dec?(0).toFixed(p.dec):"0"):r)} // Semitone ±24, Detune ±1.00
   if(p.kind==="bi"){const d=v-64;return (d>0?"+":"")+d}
   if(p.kind==="raw") return "#"+v;
+  if(p.bpm) return String(Math.round(20+v*380/127)); // Protein: CC 0–127 = 20–400 BPM
   return String(v);
 }
 
